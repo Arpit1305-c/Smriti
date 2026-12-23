@@ -83,7 +83,7 @@ Windows PowerShell:
     $env:DB_PASSWORD="your_mysql_password"
     mvn spring-boot:run
 
-Open http://localhost:8080. The database and table are created automatically if your MySQL user has permission.
+Open https://smriti-recall.vercel.app/. The database and table are created automatically if your MySQL user has permission.
 
 ## Configuration
 | Variable | Default |
