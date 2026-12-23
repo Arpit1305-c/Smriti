@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smriti</title>
+<style>
+body{font:16px/1.6 Georgia,serif;max-width:680px;margin:2rem auto;padding:0 1rem;color:#1d2733;background:#f7f9fb}
+input,button{font:inherit;padding:.5rem;margin:.25rem 0}
+input[type=text]{width:100%;box-sizing:border-box}
+button{background:#1f4e79;color:#fff;border:0;border-radius:4px}
+pre{white-space:pre-wrap;font:inherit;background:#fff;padding:1rem}
+</style>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+const h = React.createElement, { useState } = React;
+function App() {
+  const [docId, setDoc] = useState(''), [q, setQ] = useState(''), [out, setOut] = useState(''), [busy, setBusy] = useState(false);
+  async function call(url, options, done) {
+    setBusy(true);
+    try {
+      const res = await fetch(url, options), data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Request failed');
+      done(data);
+    } catch (e) { setOut(e.message); }
+    setBusy(false);
+  }
+  const post = body => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  function upload(e) {
+    const form = new FormData();
+    form.append('file', e.target.files[0]);
+    call('/api/documents', { method: 'POST', body: form }, d => { setDoc(d.docId); setOut('PDF ready. Ask a question.'); });
+  }
+  const off = busy || !docId;
+  return h('main', null,
+    h('h1', null, 'Smriti'),
+    h('input', { type: 'file', accept: '.pdf', onChange: upload, disabled: busy }),
+    h('input', { type: 'text', value: q, placeholder: 'Ask about your PDF', onChange: e => setQ(e.target.value) }),
+    h('button', { disabled: off || !q, onClick: () => call('/api/ask', post({ docId, question: q }), d => setOut(d.answer + '\n\nSources: pages ' + d.pages.join(', '))) }, 'Ask'), ' ',
+    ['summary', 'quiz', 'flashcards'].map(type => h(React.Fragment, { key: type },
+      h('button', { disabled: off, onClick: () => call('/api/study', post({ docId, type }), d => setOut(d.answer)) }, type), ' ')),
+    h('pre', null, busy ? 'Working…' : out));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>

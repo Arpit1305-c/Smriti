@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS chunks (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  doc_id CHAR(36) NOT NULL,
+  page INT NOT NULL,
+  content TEXT NOT NULL,
+  embedding JSON NOT NULL,
+  INDEX (doc_id)
+);
